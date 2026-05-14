@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>fitness</title>
+    <link rel="stylesheet" href="フィットネス.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <button id="total-toggle" class="panel">
+        <h2 class="label">目標</h2>
+        <div class="value">
+          <span id="total-display">0</span><span class="unit">kcal</span>
+        </div>
+      </button>
+      <div id="total-menu" class="menu">
+        <button data-value="1000">1000 kcal</button>
+        <button data-value="2000">2000 kcal</button>
+        <button data-value="3000">3000 kcal</button>
+        <button data-value="4000">4000 kcal</button>
+        <button data-value="5000">5000 kcal</button>
+        <button data-value="6000">6000 kcal</button>
+        <button data-value="7000">7000 kcal</button>
+        <button data-value="8000">8000 kcal</button>
+        <button data-value="9000">9000 kcal</button>
+        <button data-value="10000">10000 kcal</button>
+      </div>
+
+      <button id="food-toggle" class="panel">
+        <h2 class="label border-red">食事</h2>
+        <div class="value">
+          <span id="food-display">0</span><span class="unit">kcal</span>
+        </div>
+      </button>
+      <div id="food-menu" class="menu">
+        <button data-value="100">100 kcal</button>
+        <button data-value="200">200 kcal</button>
+        <button data-value="300">300 kcal</button>
+        <button data-value="400">400 kcal</button>
+        <button data-value="500">500 kcal</button>
+        <button data-value="600">600 kcal</button>
+        <button data-value="700">700 kcal</button>
+        <button data-value="800">800 kcal</button>
+        <button data-value="900">900 kcal</button>
+        <button data-value="1000">1000 kcal</button>
+      </div>
+
+      <button id="exercise-toggle" class="panel">
+        <h2 class="label border-green">運動</h2>
+        <div class="value">
+          <span id="exercise-display">0</span>
+          <span class="unit">kcal</span>
+        </div>
+      </button>
+      <div id="exercise-menu" class="menu">
+        <button data-value="100">100 kcal</button>
+        <button data-value="200">200 kcal</button>
+        <button data-value="1000">1000 kcal</button>
+      </div>
+    </div>
+
+    <script>
+      let totalAmount = 0;
+      let foodAmount = 0;
+      let exerciseAmount = 0;
+      const totalToggleId = "total-toggle";
+      const totalMenuId = "total-menu";
+      const foodToggleId = "food-toggle";
+      const foodMenuId = "food-menu";
+      const exerciseToggleId = "exercise-toggle";
+      const exerciseMenuId = "exercise-menu";
+
+      function calculate() {
+        let total = totalAmount - foodAmount + exerciseAmount;
+
+        document.getElementById("total-display").innerHTML = total;
+        document.getElementById("food-display").innerHTML = foodAmount;
+        document.getElementById("exercise-display").innerHTML = exerciseAmount;
+      }
+
+      const totalToggle = document.getElementById(totalToggleId);
+      const totalMenu = document.getElementById(totalMenuId);
+      const foodToggle = document.getElementById(foodToggleId);
+      const foodMenu = document.getElementById(foodMenuId);
+      const exerciseToggle = document.getElementById(exerciseToggleId);
+      const exerciseMenu = document.getElementById(exerciseMenuId);
+
+      function setupMenu(toggleEl, menuEl, onSelect) {
+        function openMenu() {
+          menuEl.style.visibility = "visible";
+        }
+
+        function closeMenu() {
+          menuEl.style.visibility = "hidden";
+        }
+
+        function toggleMenu() {
+          if (menuEl.style.visibility === "visible") {
+            closeMenu();
+          } else {
+            openMenu();
+          }
+        }
+
+        toggleEl.onclick = function () {
+          toggleMenu();
+        };
+
+        menuEl.onclick = function (event) {
+          const button = event.target.closest("button[data-value]");
+          if (!button) {
+            return;
+          }
+          onSelect(Number(button.dataset.value));
+          closeMenu();
+        };
+
+        return { closeMenu };
+      }
+
+      const totalDropdown = setupMenu(totalToggle, totalMenu, function (value) {
+        totalAmount = value;
+        calculate();
+      });
+
+      const foodDropdown = setupMenu(foodToggle, foodMenu, function (value) {
+        foodAmount += value;
+        calculate();
+      });
+
+      const exerciseDropdown = setupMenu(
+        exerciseToggle,
+        exerciseMenu,
+        function (value) {
+          exerciseAmount += value;
+          calculate();
+        },
+      );
+
+      document.addEventListener("click", function (event) {
+        if (
+          !totalToggle.contains(event.target) &&
+          !totalMenu.contains(event.target)
+        ) {
+          totalDropdown.closeMenu();
+        }
+        if (
+          !exerciseToggle.contains(event.target) &&
+          !exerciseMenu.contains(event.target)
+        ) {
+          exerciseDropdown.closeMenu();
+        }
+        if (
+          !foodToggle.contains(event.target) &&
+          !foodMenu.contains(event.target)
+        ) {
+          foodDropdown.closeMenu();
+        }
+      });
+    </script>
+  </body>
+</html>
